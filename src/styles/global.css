@@ -7,7 +7,7 @@
   font-family: "Avenir Next LT Pro";
   font-style: normal;
   font-weight: 400;
-  src: url("/fonts/Avenir Next LT Pro Regular.otf");
+  src: url("/fonts/Avenir Next LT Pro Regular.otf") format("opentype");
   font-display: swap;
 }
 
@@ -21,14 +21,213 @@
   --font-avenir-next: "Avenir Next LT Pro", sans-serif;
 
   --spacing-content: 1000px;
+
+  --color-surface: var(--surface);
+  --color-ink: var(--ink);
+  --color-muted: var(--muted);
+  --color-divider: var(--divider);
+  --color-tag: var(--tag-bg);
+  --color-tag-disabled: var(--tag-disabled-bg);
+  --color-tag-ink: var(--tag-ink);
 }
 
-/* Custom CSS */
+/* Cross-document View Transitions */
+
+@media (prefers-reduced-motion: no-preference) {
+  @view-transition {
+    navigation: auto;
+  }
+}
+
+/* Theme Tokens & Base Styles */
 
 :root {
+  --surface-light: #ffffff;
+  --surface-dark: #111111;
+  --ink-light: #111111;
+  --ink-dark: #f5f5f5;
+  --muted-light: #595959;
+  --muted-dark: #a3a3a3;
+  --divider-light: #e5e7eb;
+  --divider-dark: #2a2a2a;
+  --tag-bg-light: #111111;
+  --tag-bg-dark: #f5f5f5;
+  --tag-disabled-bg-light: #595959;
+  --tag-disabled-bg-dark: #a3a3a3;
+  --tag-ink-light: #ffffff;
+  --tag-ink-dark: #111111;
+
+  --surface: var(--surface-light);
+  --ink: var(--ink-light);
+  --muted: var(--muted-light);
+  --divider: var(--divider-light);
+  --tag-bg: var(--tag-bg-light);
+  --tag-disabled-bg: var(--tag-disabled-bg-light);
+  --tag-ink: var(--tag-ink-light);
+
+  @media (prefers-color-scheme: dark) {
+    --surface: var(--surface-dark);
+    --ink: var(--ink-dark);
+    --muted: var(--muted-dark);
+    --divider: var(--divider-dark);
+    --tag-bg: var(--tag-bg-dark);
+    --tag-disabled-bg: var(--tag-disabled-bg-dark);
+    --tag-ink: var(--tag-ink-dark);
+  }
+
+  @supports (color: light-dark(white, black)) {
+    --surface: light-dark(var(--surface-light), var(--surface-dark));
+    --ink: light-dark(var(--ink-light), var(--ink-dark));
+    --muted: light-dark(var(--muted-light), var(--muted-dark));
+    --divider: light-dark(var(--divider-light), var(--divider-dark));
+    --tag-bg: light-dark(var(--tag-bg-light), var(--tag-bg-dark));
+    --tag-disabled-bg: light-dark(
+      var(--tag-disabled-bg-light),
+      var(--tag-disabled-bg-dark)
+    );
+    --tag-ink: light-dark(var(--tag-ink-light), var(--tag-ink-dark));
+  }
+
+  --target-size: 24px;
+  color-scheme: light dark;
   font-family: "Avenir Next LT Pro", sans-serif;
+  font-size-adjust: from-font;
 }
+
+@media (pointer: coarse) {
+  :root {
+    --target-size: 44px;
+  }
+}
+
+@media (forced-colors: active) {
+  :root {
+    --surface: Canvas;
+    --ink: CanvasText;
+    --muted: CanvasText;
+    --divider: CanvasText;
+    --tag-bg: Canvas;
+    --tag-disabled-bg: Canvas;
+    --tag-ink: CanvasText;
+  }
+}
+
+body {
+  margin: 0;
+  background-color: var(--surface);
+  color: var(--ink);
+  overflow-wrap: break-word;
+}
+
+:where(h1, h2, h3, h4, h5, h6) {
+  text-wrap: balance;
+}
+
+:where(p, blockquote, li) {
+  text-wrap: pretty;
+}
+
+:where(a, code) {
+  overflow-wrap: anywhere;
+}
+
+:where(a:any-link, button, [tabindex]):focus-visible {
+  outline: 2px solid CanvasText;
+  outline-offset: 3px;
+}
+
+:where(nav a, button) {
+  min-block-size: var(--target-size);
+  min-inline-size: var(--target-size);
+}
+
+/* Utilities */
 
 .px-safe-screen {
   @apply px-4 sm:px-10;
+}
+
+.visually-hidden:where(:not(:focus-within, :active)) {
+  position: absolute !important;
+  clip-path: inset(50%) !important;
+  overflow: hidden !important;
+  width: 1px !important;
+  height: 1px !important;
+  margin: -1px !important;
+  padding: 0 !important;
+  border: 0 !important;
+  white-space: nowrap !important;
+}
+
+.skip-link:focus-visible {
+  position: fixed;
+  inset-block-start: 0.75rem;
+  inset-inline-start: 0.75rem;
+  z-index: 60;
+  background-color: var(--tag-bg);
+  color: var(--tag-ink);
+  padding: 0.5rem 0.75rem;
+  font-size: 0.875rem;
+  text-decoration: underline;
+}
+
+.deferred-section {
+  content-visibility: auto;
+  contain-intrinsic-size: auto none auto 600px;
+}
+
+.floating-tag {
+  position: fixed;
+  inset-block-start: 0;
+  inset-inline-start: 0;
+  translate: calc(var(--tag-x, 0px) + 10px) calc(var(--tag-y, 0px) + 10px);
+  pointer-events: none;
+  z-index: 50;
+}
+
+.feed-controls {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .feed-controls:where(:not(:focus-within, :active)) {
+    position: absolute;
+    clip-path: inset(50%);
+    overflow: hidden;
+    width: 1px;
+    height: 1px;
+    margin: -1px;
+    padding: 0;
+    border: 0;
+    white-space: nowrap;
+  }
+}
+
+@media (hover: none), (pointer: coarse) {
+  .pointer-floating-tag {
+    display: none;
+  }
+}
+
+.thumbnail-link {
+  display: block;
+  transition: opacity 150ms ease-out;
+}
+
+.thumbnail-link:hover {
+  opacity: 0.85;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .thumbnail-link {
+    transition:
+      opacity 150ms ease-out,
+      scale 150ms ease-out;
+  }
+
+  .thumbnail-link:active {
+    scale: 0.99;
+  }
 }

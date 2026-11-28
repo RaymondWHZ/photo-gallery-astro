@@ -1,38 +1,43 @@
 ---
 import type { WorkThumbnail } from "@/utils/cms";
-import SmartImageSeries from "@/components/SmartImageSeries.svelte";
 
 interface Props {
   works: WorkThumbnail[];
 }
 
 const { works } = Astro.props;
+
+const getSizes = (display: WorkThumbnail["display"]) => {
+  if (display === "middle") return "(max-width: 479px) 100vw, 200px";
+  if (display === "top") return "(max-width: 479px) 100vw, 400px";
+  return "(max-width: 479px) 100vw, 300px";
+};
+
+const getWidthClass = (display: WorkThumbnail["display"]) => {
+  if (display === "middle") return "min-[480px]:w-[200px]";
+  if (display === "top") return "min-[480px]:w-[400px]";
+  return "min-[480px]:w-[300px]";
+};
 ---
 
-<div class="flex w-full flex-row flex-wrap gap-x-8 gap-y-8">
+<ul class="flex w-full flex-row flex-wrap gap-8">
   {
     works.map((work) => (
-      <div
-        class={
-          "w-full " +
-          (work.display === "middle"
-            ? "min-[480px]:w-[200px]"
-            : work.display === "top"
-              ? "min-[480px]:w-[400px]"
-              : "min-[480px]:w-[300px]")
-        }
-      >
+      <li class={`w-full ${getWidthClass(work.display)}`}>
         <div class="overflow-clip">
-          <a href={"/" + work.id}>
-            <SmartImageSeries
-              image={work.image}
-              fullWidth={800}
-              forceDelay={false}
-              client:load
+          <a href={`/${work.id}`} class="thumbnail-link">
+            <img
+              src={`${work.image}&width=800`}
+              srcset={`${work.image}&width=400 400w, ${work.image}&width=800 800w`}
+              sizes={getSizes(work.display)}
+              alt={work.title}
+              loading="lazy"
+              decoding="async"
+              class="block h-auto w-full"
             />
           </a>
         </div>
-      </div>
+      </li>
     ))
   }
-</div>
+</ul>

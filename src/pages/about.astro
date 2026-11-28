@@ -10,18 +10,21 @@ const about = await fetchAboutInfo();
   metaDescription="Learn more about Raymond and his works."
 >
   <div
-    class="px-safe-screen flex h-full w-full flex-row items-stretch justify-center py-8 lg:py-20"
+    class="px-safe-screen flex w-full flex-1 flex-row items-stretch justify-center py-8 lg:py-20"
   >
-    <div
-      class="max-w-content flex h-full grow flex-row items-stretch justify-start"
-    >
-      <div class="flex h-full w-full flex-col gap-4 sm:w-[500px]">
-        <h2 class="mb-10 text-3xl">{about.title}</h2>
-        <p class="text-xs font-light text-gray-500">{about.description}</p>
-        <span class="font-reenie-beanie text-3xl"> Raymond Wu </span>
-        <div class="h-20"></div>
-        <p class="text-xs font-light text-gray-500">{about.quote_title}</p>
-        <p class="font-lekton text-xs tracking-wide">{about.quote}</p>
+    <div class="max-w-content flex grow flex-row items-stretch justify-start">
+      <div class="flex w-full max-w-[500px] flex-col gap-4">
+        <h1 class="mb-10 text-3xl">{about.title}</h1>
+        <p class="text-muted text-xs leading-relaxed">{about.description}</p>
+        <p class="font-reenie-beanie text-3xl">Raymond Wu</p>
+        <figure class="mt-20 flex flex-col gap-3">
+          <figcaption class="text-muted text-xs">
+            {about.quote_title}
+          </figcaption>
+          <blockquote class="font-lekton text-xs leading-relaxed tracking-wide">
+            <p>{about.quote}</p>
+          </blockquote>
+        </figure>
       </div>
     </div>
   </div>

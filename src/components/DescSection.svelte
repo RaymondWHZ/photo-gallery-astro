@@ -5,37 +5,37 @@
     work: Work;
     statusDescription?: string;
     wide?: boolean;
-    width?: string;
+    maxWidthClass?: string;
   }
 
-  const { work, statusDescription = "", wide = false, width }: Props = $props();
+  const {
+    work,
+    statusDescription = "",
+    wide = false,
+    maxWidthClass = "",
+  }: Props = $props();
 </script>
 
 {#if statusDescription}
-  <p class="text-xs font-light text-gray-500">{statusDescription}</p>
+  <p class="text-muted text-xs">{statusDescription}</p>
 {/if}
 
-{#if wide}
-  <div class="flex flex-row flex-wrap items-baseline gap-x-6 gap-y-3">
-    <h2 class="text-3xl">{work.title}</h2>
-    <div class="flex flex-row gap-2">
-      <h3>{work.shutter}</h3>
-      <h3>f/{work.aperture}</h3>
-      <h3>{work.iso}</h3>
-    </div>
-  </div>
-{:else}
-  <h2 class="text-3xl">{work.title}</h2>
-  <div class="flex flex-row gap-2">
-    <h3>{work.shutter}</h3>
-    <h3>f/{work.aperture}</h3>
-    <h3>{work.iso}</h3>
-  </div>
-{/if}
-
-<p
-  class="text-xs font-light text-gray-500"
-  style={width ? `width: ${width}px` : ""}
+<div
+  class={wide
+    ? "flex flex-col gap-3 md:flex-row md:flex-wrap md:items-baseline md:gap-x-6"
+    : "flex flex-col gap-3"}
 >
+  <h1 class="text-3xl">{work.title}</h1>
+  <ul
+    class="flex flex-row flex-wrap gap-2 text-base"
+    aria-label="Camera exposure settings"
+  >
+    <li>{work.shutter}</li>
+    <li>f/{work.aperture}</li>
+    <li>{work.iso}</li>
+  </ul>
+</div>
+
+<p class={`text-muted text-xs leading-relaxed ${maxWidthClass}`}>
   {work.description}
 </p>

@@ -15,7 +15,7 @@ if (!work) {
 ---
 
 <Layout pageTitle={work.title} metaDescription={work.description}>
-  <div class="h-full w-screen">
+  <div class="flex w-full flex-1">
     <FeedView statusDescription="" feed={[work]} mode="single" client:load />
   </div>
 </Layout>

@@ -23,10 +23,21 @@ export default defineConfig({
       }),
     },
   },
-  // Prefetching
-  prefetch: {
-    prefetchAll: true,
-    defaultStrategy: "viewport",
+  // Security (hash-based CSP compatible with Vercel ISR)
+  security: {
+    csp: {
+      directives: [
+        "object-src 'none'",
+        "base-uri 'none'",
+        "img-src 'self' https: data:",
+        "font-src 'self'",
+        "form-action 'self'",
+      ],
+      scriptDirective: {
+        resources: ["'self'", "'inline-speculation-rules'"],
+        strictDynamic: true,
+      },
+    },
   },
   // Tailwind CSS
   vite: {

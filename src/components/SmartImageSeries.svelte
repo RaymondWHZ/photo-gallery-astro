@@ -5,89 +5,88 @@
   interface Props {
     additionalClasses?: string;
     image: string;
-    fullWidth?: number;
-    forceDelay?: boolean;
-    onmouseenter?: () => void;
-    onmouseleave?: () => void;
+    alt: string;
+    priority?: boolean;
+    sizes?: string;
+    widths?: number[];
+    defaultWidth?: number;
   }
 
   const {
     additionalClasses = "",
     image,
-    fullWidth,
-    forceDelay = true,
-    onmouseenter,
-    onmouseleave,
+    alt,
+    priority = false,
+    sizes = "100vw",
+    widths = [480, 800, 1200, 1600, 2000],
+    defaultWidth = 1600,
   }: Props = $props();
 
-  const fullSrc = $derived(fullWidth ? image + `&width=${fullWidth}` : image);
+  const fullSrc = $derived(`${image}&width=${defaultWidth}`);
+  const srcSet = $derived(
+    widths.map((w) => `${image}&width=${w} ${w}w`).join(", "),
+  );
 
-  let startLoading = $state(false);
   let loaded = $state(false);
+  let showLoading = $state(false);
 
-  const imageSrc = $derived(!forceDelay || startLoading ? fullSrc : "");
-
-  const onload: Action<HTMLImageElement> = (el) => {
-    if (!forceDelay && el.complete) {
+  const trackLoad: Action<HTMLImageElement> = (el) => {
+    if (el.complete && el.naturalWidth > 0) {
       loaded = true;
-    } else {
-      $effect(() => {
-        const loadCallback = () => {
-          loaded = true;
-          el.removeEventListener("load", loadCallback);
-        };
-        el.addEventListener("load", loadCallback);
-        return () => {
-          el.removeEventListener("load", loadCallback);
-        };
-      });
+      return;
     }
-    if (forceDelay) {
-      if (el.complete) {
-        setTimeout(() => {
-          startLoading = true;
-        }, 50);
-      } else {
-        startLoading = true;
-      }
-    }
+
+    const onDone = () => {
+      loaded = true;
+    };
+
+    el.addEventListener("load", onDone, { once: true });
+    el.addEventListener("error", onDone, { once: true });
+
+    return {
+      destroy() {
+        el.removeEventListener("load", onDone);
+        el.removeEventListener("error", onDone);
+      },
+    };
   };
 
-  let showLoading = $state(false);
   $effect(() => {
-    if (!loaded) {
-      const timeout = setTimeout(() => {
-        showLoading = true;
-      }, 500);
-      return () => {
-        clearTimeout(timeout);
-      };
-    } else {
+    if (loaded) {
       showLoading = false;
+      return;
     }
+
+    const timeout = setTimeout(() => {
+      if (!loaded) {
+        showLoading = true;
+      }
+    }, 500);
+
+    return () => {
+      clearTimeout(timeout);
+    };
   });
 </script>
 
-<!-- svelte-ignore a11y_no_static_element_interactions -->
-<div
-  class={"relative cursor-pointer overflow-clip " + additionalClasses}
-  {onmouseenter}
-  {onmouseleave}
->
+<div class={`relative overflow-clip ${additionalClasses}`}>
   {#if showLoading}
-    <div class="absolute inset-0 flex items-center justify-center">
+    <div
+      class="pointer-events-none absolute inset-0 flex items-center justify-center"
+      role="status"
+    >
       <Tag>IMAGE LOADING ...</Tag>
     </div>
   {/if}
-  <img src={image + "&width=200"} alt="" class={"w-full opacity-0"} />
-  <div class="absolute inset-0">
-    <img
-      use:onload
-      src={imageSrc}
-      alt=""
-      class={"w-full transition-opacity ease-in-out" +
-        (loaded ? "" : " opacity-0")}
-      loading="lazy"
-    />
-  </div>
+  <img
+    use:trackLoad
+    src={fullSrc}
+    srcset={srcSet}
+    {sizes}
+    {alt}
+    fetchpriority={priority ? "high" : undefined}
+    loading={priority ? "eager" : "lazy"}
+    decoding="async"
+    class="block h-auto w-full"
+  />
 </div>

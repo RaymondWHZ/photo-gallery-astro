@@ -6,11 +6,12 @@ interface Props {
   error: unknown;
 }
 const { error } = Astro.props;
+console.error("Unhandled SSR error:", error);
 ---
 
 <Layout pageTitle="500" metaDescription="Internal Server Error">
   <ErrorView
     statusTitle="500 Internal Error"
-    message={error instanceof Error ? error.message : "Unknown error"}
+    message="Something went wrong while loading this page."
   />
 </Layout>

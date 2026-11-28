@@ -1,12 +1,8 @@
 ---
 import "../styles/global.css";
 
-import "@fontsource/lekton";
-import "@fontsource/reenie-beanie";
 import lektonWoff2 from "@fontsource/lekton/files/lekton-latin-400-normal.woff2?url";
 import reenieBeanieWoff2 from "@fontsource/reenie-beanie/files/reenie-beanie-latin-400-normal.woff2?url";
-
-import { ClientRouter } from "astro:transitions";
 
 import Footer from "@/sections/Footer.astro";
 import Header from "@/sections/Header.astro";
@@ -14,15 +10,40 @@ import Header from "@/sections/Header.astro";
 interface Props {
   pageTitle?: string;
   metaDescription?: string;
-  preloadImageUrls?: string[];
 }
-const { pageTitle, preloadImageUrls, metaDescription } = Astro.props;
+const { pageTitle, metaDescription } = Astro.props;
+
+const fullTitle = pageTitle
+  ? `${pageTitle} | Raymond's Works`
+  : "Raymond's Works";
+
+const speculationRules = JSON.stringify({
+  prefetch: [
+    {
+      tag: "nav-prefetch",
+      where: {
+        and: [{ href_matches: "/*" }, { not: { href_matches: "/image/*" } }],
+      },
+      eagerness: "moderate",
+    },
+  ],
+  prerender: [
+    {
+      tag: "nav-prerender",
+      where: {
+        and: [{ href_matches: "/*" }, { not: { href_matches: "/image/*" } }],
+      },
+      eagerness: "conservative",
+    },
+  ],
+});
 ---
 
 <!doctype html>
-<html lang="en" transition:animate="none">
+<html lang="en">
   <head>
     <meta charset="utf-8" />
+    <meta name="color-scheme" content="light dark" />
 
     <!-- Favicon -->
     <link rel="apple-touch-icon" sizes="180x180" href="/apple-touch-icon.png" />
@@ -31,39 +52,52 @@ const { pageTitle, preloadImageUrls, metaDescription } = Astro.props;
     <link rel="manifest" href="/site.webmanifest" />
 
     <!-- Meta -->
-    <meta name="viewport" content="width=device-width" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <meta name="generator" content={Astro.generator} />
 
     <!-- SEO -->
-    <title>{pageTitle && `${pageTitle} | `} Raymond's Works</title>
-    <meta name="description" content={metaDescription} />
+    <title>{fullTitle}</title>
+    {metaDescription && <meta name="description" content={metaDescription} />}
 
-    <!-- Preload -->
+    <!-- Preload critical fonts (crossorigin required even for same-origin fonts) -->
     <link
       rel="preload"
       as="font"
       href="/fonts/Avenir Next LT Pro Regular.otf"
       type="font/otf"
+      crossorigin
     />
-    <link rel="preload" as="font" href={lektonWoff2} type="font/woff2" />
-    <link rel="preload" as="font" href={reenieBeanieWoff2} type="font/woff2" />
-    {
-      preloadImageUrls?.map((url) => (
-        <link rel="preload" as="image" href={url} />
-      ))
-    }
+    <link
+      rel="preload"
+      as="font"
+      href={lektonWoff2}
+      type="font/woff2"
+      crossorigin
+    />
+    <link
+      rel="preload"
+      as="font"
+      href={reenieBeanieWoff2}
+      type="font/woff2"
+      fetchpriority="low"
+      crossorigin
+    />
 
-    <!-- Astro Client Router -->
-    <ClientRouter />
+    <!-- Speculative loading for instant MPA navigations (progressive enhancement) -->
+    <script is:inline type="speculationrules" set:html={speculationRules} />
   </head>
-  <body class="flex h-screen flex-col items-stretch justify-stretch">
-    <nav class="px-safe-screen flex flex-row justify-center">
+  <body class="flex min-h-dvh flex-col items-stretch justify-stretch">
+    <a href="#main-content" class="visually-hidden skip-link">
+      Skip to main content
+    </a>
+
+    <header class="px-safe-screen flex flex-row justify-center">
       <div class="max-w-content w-full">
         <Header />
       </div>
-    </nav>
+    </header>
 
-    <main class="flex-1">
+    <main id="main-content" class="flex flex-1 flex-col">
       <slot />
     </main>
 
@@ -76,12 +110,3 @@ const { pageTitle, preloadImageUrls, metaDescription } = Astro.props;
     </footer>
   </body>
 </html>
-
-<style>
-  html,
-  body {
-    margin: 0;
-    width: 100%;
-    height: 100%;
-  }
-</style>

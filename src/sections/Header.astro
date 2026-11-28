@@ -1,25 +1,40 @@
 ---
-const href = Astro.url.pathname;
+const pathname = Astro.url.pathname;
 ---
 
-<header class="flex flex-row items-center gap-2 py-8 sm:gap-4 lg:gap-8">
-  <a href="/" class="font-lekton text-xl tracking-wider"> Raymond's Works </a>
-
-  <div class="flex-grow"></div>
-
+<div class="flex flex-wrap items-center gap-2 py-6 sm:gap-4 lg:gap-8">
   <a
-    href="/collections"
-    class={`text-sm hover:underline ${href === "/collections" ? "font-bold underline" : ""}`}
+    href="/"
+    aria-current={pathname === "/" ? "page" : undefined}
+    class="font-lekton inline-flex min-h-(--target-size) items-center text-xl tracking-wider"
   >
-    Collections
+    Raymond's Works
   </a>
 
-  <div class="h-[1.4em] border border-black text-sm"></div>
+  <nav aria-label="Primary" class="ms-auto">
+    <ul class="flex flex-wrap items-center gap-2 sm:gap-4 lg:gap-6">
+      <li>
+        <a
+          href="/collections"
+          aria-current={pathname === "/collections" ? "page" : undefined}
+          class="inline-flex items-center px-1 text-sm hover:underline aria-[current=page]:font-bold aria-[current=page]:underline"
+        >
+          Collections
+        </a>
+      </li>
 
-  <a
-    href="/about"
-    class={`text-sm hover:underline ${href === "/about" ? "font-bold underline" : ""}`}
-  >
-    About
-  </a>
-</header>
+      <li aria-hidden="true" class="h-[1.4em] border-s border-current text-sm">
+      </li>
+
+      <li>
+        <a
+          href="/about"
+          aria-current={pathname === "/about" ? "page" : undefined}
+          class="inline-flex items-center px-1 text-sm hover:underline aria-[current=page]:font-bold aria-[current=page]:underline"
+        >
+          About
+        </a>
+      </li>
+    </ul>
+  </nav>
+</div>

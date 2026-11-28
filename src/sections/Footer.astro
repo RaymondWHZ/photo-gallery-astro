@@ -4,7 +4,13 @@ import { PUBLIC_GITHUB_REPO_URL } from "astro:env/server";
 const currentYear = new Date().getFullYear();
 ---
 
-<p class="py-10 text-xs text-gray-500">
+<p class="text-muted py-10 text-xs">
   © {currentYear} Raymond Wu.
-  <a class="underline" href={PUBLIC_GITHUB_REPO_URL}>Github</a>.
+  <a
+    class="underline hover:decoration-2"
+    href={PUBLIC_GITHUB_REPO_URL}
+    rel="noopener noreferrer"
+  >
+    Github
+  </a>.
 </p>

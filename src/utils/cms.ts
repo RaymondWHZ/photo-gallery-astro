@@ -41,6 +41,7 @@ const dbSchemas = createDBSchemas({
   },
   works__thumbnail: {
     id: unique_id().number(),
+    title: title().plainText(),
     image: files().singleNotionImageUrl(),
     display: select().stringEnum("left", "right", "top", "middle", undefined),
   },

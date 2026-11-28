@@ -3,19 +3,16 @@
 
   interface Props {
     work: Work;
-    width?: string;
+    maxWidthClass?: string;
   }
 
-  const { work, width }: Props = $props();
+  const { work, maxWidthClass = "" }: Props = $props();
 </script>
 
-<p
-  class="text-xs font-light text-gray-500 italic"
-  style={width ? `width: ${width}px` : ""}
->
-  Shot on {work.date} <span class="text-nowrap">at {work.locationName}</span>
+<p class={`text-muted text-xs leading-relaxed italic ${maxWidthClass}`}>
+  Shot on {work.date} at {work.locationName}
   <br />
   with {work.deviceName}
   {#if work.lensName}+ {work.lensName}{/if}
 </p>
-<span class="font-reenie-beanie text-3xl"> Raymond Wu </span>
+<p class="font-reenie-beanie text-3xl">Raymond Wu</p>

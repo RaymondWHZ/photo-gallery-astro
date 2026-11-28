@@ -4,91 +4,87 @@ import { fetchCollections } from "@/utils/cms";
 import ThumbnailGrid from "@/components/ThumbnailGrid.astro";
 
 const collections = await fetchCollections();
-const works = collections.flatMap((collection) =>
-  collection.works.concat(
-    collection.subCollections?.flatMap(
-      (subCollection) => subCollection.works,
-    ) ?? [],
-  ),
-);
 ---
 
 <Layout
   pageTitle="Collections"
   metaDescription="Browse Raymond's works in collections."
-  preloadImageUrls={works.map((work) => work.image + "&width=200")}
 >
   <div
-    class="px-safe-screen flex h-full w-full flex-row items-stretch justify-center py-8 lg:py-20"
+    class="px-safe-screen flex w-full flex-1 flex-row items-stretch justify-center py-8 lg:py-20"
   >
-    <div
-      class="max-w-content flex h-full grow flex-col items-stretch justify-start"
-    >
-      <div class="mb-2">
-        <h1 class="w-fit border border-black bg-white p-[3px] text-xs">
-          TABLE OF CONTENTS ↗
-        </h1>
-      </div>
-      <div class="mb-2 flex w-full flex-row flex-wrap sm:w-[500px]">
-        {
-          collections.map((collection, index) => (
-            <a
-              href={`#${collections.length - index}`}
-              class="mr-2 mb-1 text-xs font-light text-gray-500 hover:underline"
-            >
-              #{collections.length - index} - {collection.title}
-            </a>
-          ))
-        }
-      </div>
-      <div class="relative border-b border-gray-200"></div>
+    <div class="max-w-content flex grow flex-col items-stretch justify-start">
+      <h1 class="visually-hidden">Collections</h1>
+
+      <nav aria-labelledby="toc-heading">
+        <div class="mb-2">
+          <h2
+            id="toc-heading"
+            class="border-ink bg-surface w-fit border p-[3px] text-xs"
+          >
+            TABLE OF CONTENTS <span aria-hidden="true">↗</span>
+          </h2>
+        </div>
+        <ul class="mb-2 flex w-full max-w-[500px] flex-row flex-wrap gap-x-2">
+          {
+            collections.map((collection, index) => (
+              <li>
+                <a
+                  href={`#collection-${collections.length - index}`}
+                  class="text-muted inline-flex items-center py-1 text-xs hover:underline"
+                >
+                  #{collections.length - index} - {collection.title}
+                </a>
+              </li>
+            ))
+          }
+        </ul>
+      </nav>
+
+      <hr class="border-divider" />
+
       {
         collections.map((collection, index) => (
-          <>
-            <span
-              id={`${collections.length - index}`}
-              class="mb-1 pt-16 text-xs font-light text-gray-500"
-            >
-              #{collections.length - index}
-            </span>
+          <section
+            id={`collection-${collections.length - index}`}
+            class={`scroll-mt-8 pt-16 ${index > 0 ? "deferred-section" : ""}`}
+          >
+            <p class="text-muted mb-1 text-xs">#{collections.length - index}</p>
             <div class="mb-4 flex w-full flex-row flex-wrap items-baseline gap-x-2">
-              <h1 class="text-3xl">{collection.title}</h1>
-              <span class="text-xs font-light text-gray-500">
+              <h2 class="text-3xl">{collection.title}</h2>
+              <span class="text-muted text-xs">
                 {collection.dates.start}
                 {collection.dates.end && ` - ${collection.dates.end}`}
                 {collection.status === "in-progress" && " - Now"}
               </span>
             </div>
-            <p class="mb-12 w-full text-xs font-light text-gray-500 sm:w-[500px]">
+            <p class="text-muted mb-12 w-full max-w-[500px] text-xs leading-relaxed">
               {collection.description}
             </p>
             <ThumbnailGrid works={collection.works} />
-            <>
-              {collection.subCollections?.map((subCollection) => (
-                <>
-                  <div class="flex w-full flex-row items-baseline gap-2">
-                    <h1 class="text-2xl">{subCollection.title}</h1>
-                    <span class="text-xs font-light text-gray-500">
-                      {subCollection.dates.start}
-                      {subCollection.dates.end &&
-                        ` - ${subCollection.dates.end}`}
-                    </span>
-                  </div>
-                  <>
-                    {subCollection.description && (
-                      <p class="mt-2 w-full text-xs font-light text-gray-500 sm:w-[500px]">
-                        {subCollection.description}
-                      </p>
-                    )}
-                  </>
-                  <div class="h-4" />
+
+            {collection.subCollections?.map((subCollection) => (
+              <div class="mt-10">
+                <div class="flex w-full flex-wrap items-baseline gap-2">
+                  <h3 class="text-2xl">{subCollection.title}</h3>
+                  <span class="text-muted text-xs">
+                    {subCollection.dates.start}
+                    {subCollection.dates.end && ` - ${subCollection.dates.end}`}
+                  </span>
+                </div>
+                {subCollection.description && (
+                  <p class="text-muted mt-2 w-full max-w-[500px] text-xs leading-relaxed">
+                    {subCollection.description}
+                  </p>
+                )}
+                <div class="mt-4">
                   <ThumbnailGrid works={subCollection.works} />
-                  <div class="mb-12" />
-                </>
-              ))}
-            </>
-            <div class="mt-16 border-b border-gray-200" />
-          </>
+                </div>
+              </div>
+            ))}
+
+            <hr class="border-divider mt-16" />
+          </section>
         ))
       }
     </div>
