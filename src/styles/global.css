@@ -31,14 +31,6 @@
   --color-tag-ink: var(--tag-ink);
 }
 
-/* Cross-document View Transitions */
-
-@media (prefers-reduced-motion: no-preference) {
-  @view-transition {
-    navigation: auto;
-  }
-}
-
 /* Theme Tokens & Base Styles */
 
 :root {

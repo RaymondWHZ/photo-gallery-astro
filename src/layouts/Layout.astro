@@ -24,7 +24,7 @@ const speculationRules = JSON.stringify({
       where: {
         and: [{ href_matches: "/*" }, { not: { href_matches: "/image/*" } }],
       },
-      eagerness: "moderate",
+      eagerness: "eager",
     },
   ],
   prerender: [
@@ -33,7 +33,7 @@ const speculationRules = JSON.stringify({
       where: {
         and: [{ href_matches: "/*" }, { not: { href_matches: "/image/*" } }],
       },
-      eagerness: "conservative",
+      eagerness: "moderate",
     },
   ],
 });

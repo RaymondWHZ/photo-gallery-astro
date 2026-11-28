@@ -23,6 +23,11 @@ export default defineConfig({
       }),
     },
   },
+  // Prefetching (cross-browser viewport prefetching for instant MPA navigation)
+  prefetch: {
+    prefetchAll: true,
+    defaultStrategy: "viewport",
+  },
   // Security (hash-based CSP compatible with Vercel ISR)
   security: {
     csp: {

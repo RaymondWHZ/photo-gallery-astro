@@ -40,6 +40,7 @@
           href={`/image/${work.id}`}
           target="_blank"
           rel="noopener noreferrer"
+          data-astro-prefetch="false"
           aria-label={`View full-size photograph: ${work.title}`}
           class="block w-full"
           onmouseenter={onmouseenterimage}
@@ -66,6 +67,7 @@
           href={`/image/${work.id}`}
           target="_blank"
           rel="noopener noreferrer"
+          data-astro-prefetch="false"
           aria-label={`View full-size photograph: ${work.title}`}
           class="block w-full md:order-2 md:max-w-[80dvh] md:justify-self-end"
           onmouseenter={onmouseenterimage}
@@ -97,6 +99,7 @@
           href={`/image/${work.id}`}
           target="_blank"
           rel="noopener noreferrer"
+          data-astro-prefetch="false"
           aria-label={`View full-size photograph: ${work.title}`}
           class="row-start-1 block w-full md:col-start-2 md:row-span-2 md:row-start-1 md:max-w-[80dvh] md:justify-self-end lg:col-start-2 lg:row-span-1 lg:row-start-1 lg:max-w-[42dvh] lg:self-center"
           onmouseenter={onmouseenterimage}
@@ -133,6 +136,7 @@
           href={`/image/${work.id}`}
           target="_blank"
           rel="noopener noreferrer"
+          data-astro-prefetch="false"
           aria-label={`View full-size photograph: ${work.title}`}
           class="block w-full md:min-w-0 md:max-w-[110dvh] md:flex-1"
           onmouseenter={onmouseenterimage}
