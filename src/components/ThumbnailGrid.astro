@@ -24,8 +24,16 @@ const getWidthClass = (display: WorkThumbnail["display"]) => {
   {
     works.map((work) => (
       <li class={`w-full ${getWidthClass(work.display)}`}>
-        <div class="overflow-clip">
-          <a href={`/${work.id}`} class="thumbnail-link">
+        <div class="relative overflow-clip">
+          <a href={`/${work.id}`} class="thumbnail-link relative">
+            <img
+              src={`${work.image}&width=200`}
+              alt=""
+              aria-hidden="true"
+              loading="lazy"
+              decoding="async"
+              class="block h-auto w-full opacity-0"
+            />
             <img
               src={`${work.image}&width=800`}
               srcset={`${work.image}&width=400 400w, ${work.image}&width=800 800w`}
@@ -33,7 +41,7 @@ const getWidthClass = (display: WorkThumbnail["display"]) => {
               alt={work.title}
               loading="lazy"
               decoding="async"
-              class="block h-auto w-full"
+              class="absolute inset-0 block h-full w-full"
             />
           </a>
         </div>

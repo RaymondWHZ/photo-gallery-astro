@@ -22,6 +22,7 @@
     defaultWidth = 1600,
   }: Props = $props();
 
+  const microSrc = $derived(`${image}&width=200`);
   const fullSrc = $derived(`${image}&width=${defaultWidth}`);
   const srcSet = $derived(
     widths.map((w) => `${image}&width=${w} ${w}w`).join(", "),
@@ -78,6 +79,15 @@
       <Tag>IMAGE LOADING ...</Tag>
     </div>
   {/if}
+  <!-- Lightweight micro image reserves intrinsic aspect ratio when CMS omits pixel dimensions -->
+  <img
+    src={microSrc}
+    alt=""
+    aria-hidden="true"
+    loading={priority ? "eager" : "lazy"}
+    decoding="async"
+    class="block h-auto w-full opacity-0"
+  />
   <img
     use:trackLoad
     src={fullSrc}
@@ -87,6 +97,6 @@
     fetchpriority={priority ? "high" : undefined}
     loading={priority ? "eager" : "lazy"}
     decoding="async"
-    class="block h-auto w-full"
+    class="absolute inset-0 block h-full w-full"
   />
 </div>

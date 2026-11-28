@@ -116,6 +116,12 @@
     <link
       rel="preload"
       as="image"
+      href={`${feed[index + 1].image}&width=200`}
+      fetchpriority="low"
+    />
+    <link
+      rel="preload"
+      as="image"
       href={`${feed[index + 1].image}&width=1600`}
       fetchpriority="low"
     />
